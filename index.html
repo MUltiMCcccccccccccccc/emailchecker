@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailSort — Sortator Rapid de Mailuri</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✉</div>
+        <div>
+          <h1>MailSort</h1>
+          <span class="subtitle">Sortator rapid pentru .eml, .mbox, .csv, .json</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="btn btn-primary" for="fileInput">
+          <span>+ Încarcă fișiere</span>
+          <input id="fileInput" type="file" multiple accept=".eml,.mbox,.csv,.json,.txt" hidden />
+        </label>
+        <label class="btn btn-secondary" for="folderInput">
+          <span>📁 Încarcă folder</span>
+          <input id="folderInput" type="file" webkitdirectory directory multiple hidden />
+        </label>
+        <button id="loadDemoBtn" class="btn btn-ghost" type="button">⚡ Demo</button>
+        <button id="rulesBtn" class="btn btn-ghost" type="button">⚙ Reguli</button>
+        <div class="dropdown">
+          <button id="exportBtn" class="btn btn-ghost" type="button" disabled>⬇ Export</button>
+          <div id="exportMenu" class="dropdown-menu hidden">
+            <button id="exportCsvBtn" type="button">Exportă CSV sortat</button>
+            <button id="exportJsonBtn" type="button">Exportă JSON sortat</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Workspace -->
+    <main class="workspace" id="dropZone">
+      <!-- Left Sidebar: Categories & Stats -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="section-title">Categorii</div>
+          <ul id="categoryList" class="category-list"></ul>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-title">Filtre rapide</div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="filterAttachments" />
+            <span>Doar cu atașamente</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="filterHighPriority" />
+            <span>Doar prioritate ridicată</span>
+          </label>
+        </div>
+
+        <div class="sidebar-section stats-box" id="statsBox">
+          <div class="section-title">Statistici</div>
+          <div class="stat-item"><span>Total mailuri</span><strong id="statTotal">0</strong></div>
+          <div class="stat-item"><span>Afișate</span><strong id="statVisible">0</strong></div>
+          <div class="stat-item"><span>Expeditori unici</span><strong id="statSenders">0</strong></div>
+        </div>
+      </aside>
+
+      <!-- Middle Pane: Search, Sort Bar & Email List -->
+      <section class="list-pane">
+        <div class="list-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="search" placeholder="Caută după subiect, expeditor, conținut..." />
+          </div>
+
+          <div class="sort-controls">
+            <select id="sortBy" aria-label="Sortează după">
+              <option value="date">Dată</option>
+              <option value="priority">Prioritate</option>
+              <option value="sender">Expeditor</option>
+              <option value="subject">Subiect</option>
+              <option value="category">Categorie</option>
+            </select>
+            <button id="sortDirBtn" class="btn btn-icon" type="button" title="Schimbă ordinea">↓</button>
+          </div>
+        </div>
+
+        <div id="emailList" class="email-list">
+          <div class="empty-state">
+            <div class="empty-icon">📥</div>
+            <h2>Trage fișierele aici</h2>
+            <p>Suportă <code>.eml</code>, <code>.mbox</code>, <code>.csv</code> și <code>.json</code> (procesare 100% locală în browser).</p>
+            <button id="emptyDemoBtn" class="btn btn-primary" type="button">Încarcă 12 mailuri demo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pane: Email Preview -->
+      <section class="preview-pane" id="previewPane">
+        <div class="empty-preview">
+          <p>Selectează un mail din listă pentru a vedea detaliile și categoria detectată.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="rulesModalTitle">Reguli de sortare automată</h2>
+        <button id="closeRulesBtn" class="btn btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="addRuleForm" class="rule-form">
+          <input id="ruleKeywords" type="text" placeholder="Cuvinte cheie (ex: factura, amazon, @firma.ro)" required />
+          <select id="ruleField">
+            <option value="any">Oriunde</option>
+            <option value="from">Expeditor</option>
+            <option value="subject">Subiect</option>
+            <option value="body">Conținut</option>
+          </select>
+          <select id="ruleCategory">
+            <option value="Urgent">Urgent</option>
+            <option value="Facturi & Plăți">Facturi & Plăți</option>
+            <option value="Muncă & Proiecte">Muncă & Proiecte</option>
+            <option value="Notificări">Notificări</option>
+            <option value="Promoții">Promoții</option>
+            <option value="Personal">Personal</option>
+            <option value="Altele">Altele</option>
+          </select>
+          <select id="rulePriority">
+            <option value="3">Prioritate Mare</option>
+            <option value="2" selected>Prioritate Medie</option>
+            <option value="1">Prioritate Mică</option>
+          </select>
+          <button class="btn btn-primary" type="submit">+ Adaugă</button>
+        </form>
+
+        <div id="rulesList" class="rules-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="resetRulesBtn" class="btn btn-ghost" type="button">Resetează la implicit</button>
+        <button id="applyRulesBtn" class="btn btn-primary" type="button">Aplică și sortează</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-overlay-box">
+      <span>📂</span>
+      <p>Eliberează fișierele pentru a le sorta</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

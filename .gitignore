@@ -1,0 +1,24 @@
+# Secrete și chei
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*secret*
+*token*
+*credentials*
+
+# Mailuri personale și exporturi (pentru a evita publicarea accidentală a datelor sensibile)
+*.eml
+*.mbox
+*.pst
+*.ost
+mailuri-sortate.csv
+mailuri-sortate.json
+!sample-emails/factura.eml
+!sample-emails/mailuri.csv
+
+# Sistem & editor
+.DS_Store
+Thumbs.db
+*.log
